@@ -53,11 +53,16 @@ declare global {
   }
 }
 
+// Flatten all question items for a 1-D answers array
+const ALL_QUESTIONS = QUESTIONS.flatMap((section) =>
+  section.items.map((item) => ({ section: section.section, item }))
+);
+
 export default function AnalysisPage() {
   const navigate = useNavigate();
 
   const [answers, setAnswers] = useState<string[]>(
-    Array(QUESTIONS.length).fill("Sometimes"),
+    Array(ALL_QUESTIONS.length).fill("Sometimes"),
   );
 
   const [text, setText] = useState("");
@@ -186,10 +191,10 @@ export default function AnalysisPage() {
         </p>
 
         <div className="grid gap-4">
-          {QUESTIONS.map((q, i) => (
+          {ALL_QUESTIONS.map((q, i) => (
             <div key={i} className="p-4 bg-white rounded-xl shadow">
               <p className="font-medium">
-                {i + 1}. {q}
+                {i + 1}. <span className="text-xs text-gray-400 mr-1">[{q.section}]</span>{q.item}
               </p>
 
               <div className="flex flex-wrap gap-3 mt-3">

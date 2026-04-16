@@ -1,0 +1,8 @@
+openai-whisper
+transformers
+torch
+numpy
+librosa
+flask
+flask-cors
+ffmpeg-python
