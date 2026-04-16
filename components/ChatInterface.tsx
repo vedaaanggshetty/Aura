@@ -7,6 +7,7 @@ import { SUGGESTIONS } from '../constants';
 import { SignedIn, SignedOut, SignInButton, useUser } from './AuthContext';
 import ConversationSidebar from './ConversationSidebar';
 import { chatHistoryStore } from '../services/chatHistoryStore';
+import { PageCanvas, AmbientBackground } from './ui/LayoutComponents';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const formatDate = (timestamp: number) =>
@@ -188,26 +189,39 @@ const ResourceCards: React.FC<{ pack: ResourcePack }> = ({ pack }) => (
 
 // ── Auth gate ─────────────────────────────────────────────────────────────────
 const AuthGate = () => (
-  <div className="min-h-screen flex items-center justify-center bg-background px-6">
-    <div className="max-w-md w-full text-center space-y-10">
-      <div className="flex justify-center">
-        <div className="hidden md:flex md:flex-col w-72 h-full bg-surface/20 border-r border-borderDim/30 s-center justify-center text-textMain">
-          <Feather size={20} strokeWidth={1.5} />
+  <PageCanvas>
+    <div className="min-h-screen flex items-center justify-center px-6">
+      <div className="max-w-md w-full text-center space-y-10">
+        <div className="space-y-4">
+          <h2 className="text-4xl font-serif italic text-textMain">A quiet space for your mind.</h2>
+          <p className="text-textSec font-light text-lg leading-relaxed">
+            Sign in to begin your private journal. Your thoughts are encrypted and yours alone.
+          </p>
         </div>
+        <SignInButton mode="modal">
+          <button
+            style={{
+              padding: '14px 32px',
+              background: 'rgba(255,255,255,0.55)',
+              backdropFilter: 'blur(16px)',
+              WebkitBackdropFilter: 'blur(16px)',
+              border: '1px solid rgba(255,255,255,0.70)',
+              borderRadius: '14px',
+              fontSize: '16px',
+              fontWeight: 500,
+              color: 'var(--text-main)',
+              cursor: 'pointer',
+              fontFamily: '"Inter", system-ui, sans-serif',
+              transition: 'all 0.3s ease',
+              boxShadow: '0 4px 20px rgba(0,0,0,0.06)',
+            }}
+          >
+            Enter Sanctuary
+          </button>
+        </SignInButton>
       </div>
-      <div className="space-y-4">
-        <h2 className="text-4xl font-serif italic text-textMain">A quiet space for your mind.</h2>
-        <p className="text-textSec font-light text-lg leading-relaxed">
-          Sign in to begin your private journal. Your thoughts are encrypted and yours alone.
-        </p>
-      </div>
-      <SignInButton mode="modal">
-        <button className="w-full py-2 px-4 bg-surface/25 text-textMain rounded-lg font-medium hover:bg-surface/40 transition-colors">
-          Enter Sanctuary
-        </button>
-      </SignInButton>
     </div>
-  </div>
+  </PageCanvas>
 );
 
 // ── Chat session ──────────────────────────────────────────────────────────────
@@ -304,20 +318,66 @@ const ChatSession: React.FC = () => {
   };
 
   return (
-    <div className="flex h-[calc(100vh-5rem)] bg-background relative overflow-hidden">
+    <div
+      className="flex"
+      style={{
+        height: 'calc(100vh - 80px)',
+        position: 'relative',
+        overflow: 'hidden',
+      }}
+    >
       <ConversationSidebar
         onConversationSelect={handleConversationSelect}
         activeConversationId={activeConversationId}
       />
 
-      <div className="flex-1 flex flex-col bg-surface/20">
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-surface/20 blur-[100px] rounded-full opacity-30" />
-        </div>
+      <AmbientBackground />
 
-        {/* Messages */}
+      <div
+        className="flex-1 flex flex-col"
+        style={{ position: 'relative', zIndex: 2 }}
+      >
+
+        {/* Messages or empty state */}
         <div className="flex-1 overflow-y-auto px-4 md:px-6 py-4 scrollbar-hide z-10 min-w-0">
           <div className="max-w-3xl mx-auto">
+
+            {/* Empty state — appears when no messages yet */}
+            {messages.length === 0 && !isTyping && (
+              <div style={{
+                textAlign: 'center',
+                paddingTop: '15vh',
+                paddingBottom: '40px',
+                animation: 'pageFadeIn 0.6s ease forwards',
+              }}>
+                <h2 style={{
+                  fontFamily: '"Playfair Display", Georgia, serif',
+                  fontWeight: 400,
+                  fontStyle: 'italic',
+                  fontSize: 'clamp(28px, 4vw, 46px)',
+                  color: 'var(--text-main)',
+                  letterSpacing: '-0.03em',
+                  lineHeight: 1.15,
+                  marginBottom: '16px',
+                }}>
+                  What's on your mind?
+                </h2>
+                <p style={{
+                  fontFamily: '"Inter", system-ui, sans-serif',
+                  fontWeight: 300,
+                  fontSize: '16px',
+                  color: 'var(--text-sec)',
+                  lineHeight: 1.65,
+                  maxWidth: '380px',
+                  margin: '0 auto',
+                }}>
+                  This is your private sanctuary. Write freely — Aura listens without judgment.
+                </p>
+                <div style={{ width: '32px', height: '1px', background: 'var(--text-muted)', opacity: 0.3, margin: '24px auto' }} />
+              </div>
+            )}
+
+
             {messages.map((msg, idx) => {
               const prevMsg = messages[idx - 1];
               const showTime = !prevMsg || shouldShowTimestamp(msg.timestamp, prevMsg.timestamp);
@@ -397,7 +457,7 @@ const ChatSession: React.FC = () => {
         </div>
 
         {/* Input bar */}
-        <div className="flex-shrink-0 z-20 pb-4 pt-2 px-4 bg-gradient-to-t from-background via-background/95 to-transparent">
+        <div className="flex-shrink-0 z-20 pb-4 pt-2 px-4 chat-input-bar">
           <div className="max-w-3xl mx-auto flex flex-col gap-2">
             <div className="flex flex-wrap gap-2 justify-center opacity-80 hover:opacity-100 transition-opacity">
               {SUGGESTIONS.map((s, i) => (
@@ -411,7 +471,7 @@ const ChatSession: React.FC = () => {
               ))}
             </div>
 
-            <div className="relative group rounded-2xl bg-surface/40 backdrop-blur-sm shadow-sm border border-borderDim/40 transition-all duration-300 focus-within:shadow-md focus-within:border-borderDim/60 focus-within:bg-surface/60">
+            <div className="relative group glass-card" style={{ padding: '0', overflow: 'hidden' }}>
               <textarea
                 ref={textareaRef}
                 value={input}

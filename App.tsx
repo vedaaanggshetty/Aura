@@ -14,18 +14,15 @@ function App() {
     <AuthProvider>
       <ThemeProvider>
         <HashRouter>
-          <div className="min-h-screen bg-background text-textMain font-sans selection:bg-primary/20 transition-colors duration-700 ease-in-out flex flex-col">
+          <div className="min-h-screen bg-background text-textMain font-sans transition-colors duration-700 ease-in-out">
             <Navigation />
-            
-            <div className="flex-1">
-              <Routes>
-                <Route path={AppRoute.LANDING} element={<Landing />} />
-                <Route path={AppRoute.CHAT} element={<ChatInterface />} />
-                <Route path={AppRoute.DASHBOARD} element={<EmotionDashboard />} />
-                <Route path={AppRoute.VISION} element={<VisionCapture />} />
-                <Route path="*" element={<Navigate to={AppRoute.LANDING} replace />} />
-              </Routes>
-            </div>
+            <Routes>
+              <Route path={AppRoute.LANDING} element={<Landing />} />
+              <Route path={AppRoute.CHAT} element={<ChatInterface />} />
+              <Route path={AppRoute.DASHBOARD} element={<EmotionDashboard />} />
+              <Route path={AppRoute.VISION} element={<VisionCapture />} />
+              <Route path="*" element={<Navigate to={AppRoute.LANDING} replace />} />
+            </Routes>
           </div>
         </HashRouter>
       </ThemeProvider>

@@ -3,7 +3,7 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar
 } from 'recharts';
-import { GlassCard } from './ui/LayoutComponents';
+import { GlassCard, PageCanvas, PageHeader } from './ui/LayoutComponents';
 import { useTheme } from './ThemeProvider';
 import { useUser } from './AuthContext';
 import { journalStore } from '../services/journalStore';
@@ -74,22 +74,14 @@ export const EmotionDashboard: React.FC = () => {
   };
 
   return (
-    <div className="pt-28 pb-12 px-4 max-w-7xl mx-auto space-y-8 bg-background transition-colors duration-500">
+    <PageCanvas>
+      <div style={{ paddingTop: '120px', paddingBottom: '80px', paddingLeft: '24px', paddingRight: '24px', maxWidth: '1100px', margin: '0 auto' }}>
 
-      {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-8">
-        <div>
-          <h1 className="text-4xl font-serif italic text-textMain mb-2">Resonance</h1>
-          <p className="text-textSec font-light">
-            {analytics ? `Your emotional patterns: ${analytics.status.overall}` : 'Analyzing your emotional baseline over 7 days.'}
-          </p>
-          {analytics?.status.explanation && (
-            <p className="text-textMuted text-sm mt-2 max-w-2xl">
-              {analytics.status.explanation}
-            </p>
-          )}
-        </div>
-      </div>
+        <PageHeader
+          title="Resonance"
+          titleItalic={analytics ? analytics.status.overall : undefined}
+          subtitle={analytics?.status.explanation ?? 'Your emotional patterns, distilled from journal and conversation.'}
+        />
 
 
 
@@ -223,6 +215,7 @@ export const EmotionDashboard: React.FC = () => {
           </GlassCard>
         </>
       )}
-    </div>
+      </div>
+    </PageCanvas>
   );
 };

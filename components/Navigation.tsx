@@ -1,144 +1,239 @@
-import React, { useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
-import { Activity, Camera, MessageCircle, Menu, X, Sun, Moon, LogIn, Feather } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
+import { Menu, X, Sun, Moon } from 'lucide-react';
 import { AppRoute } from '../types';
 import { useTheme } from './ThemeProvider';
 import { useUser, UserButton, SignInButton } from './AuthContext';
 
 export const Navigation: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const { isSignedIn, user } = useUser();
+  const location = useLocation();
+
+  const isLanding = location.pathname === AppRoute.LANDING || location.pathname === '/';
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 30);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const navItems = [
-    { name: 'Analysis', icon: Activity, path: AppRoute.DASHBOARD },
-    { name: 'Vision', icon: Camera, path: AppRoute.VISION },
+    { name: 'Journal', path: AppRoute.CHAT },
+    { name: 'Analysis', path: AppRoute.DASHBOARD },
+    { name: 'Vision', path: AppRoute.VISION },
   ];
 
   return (
-    <nav className="sticky top-0 left-0 right-0 z-50 transition-all duration-700 bg-background/80 backdrop-blur-md border-b border-borderDim">
-      <div className="max-w-6xl mx-auto px-6">
-        <div className="flex items-center justify-between h-20">
-          
-          {/* Logo Area */}
-          <NavLink to={AppRoute.LANDING} className="flex items-center gap-3 group opacity-90 hover:opacity-100 transition-opacity">
-            <img src="/favicon.svg" alt="Aura" className="w-8 h-8" />
-            <span className="text-lg font-medium tracking-tight text-textMain font-serif">
+    <>
+      <nav
+        style={{
+          position: 'fixed',
+          top: scrolled ? '10px' : '18px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          width: 'min(92%, 960px)',
+          zIndex: 100,
+          transition: 'top 0.4s ease',
+        }}
+      >
+        {/* Glassmorphic pill */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            height: '56px',
+            padding: '0 24px',
+            background: isLanding
+              ? 'rgba(255,255,255,0.12)'
+              : 'rgba(255,255,255,0.60)',
+            borderRadius: '999px',
+            boxShadow: scrolled
+              ? '0 8px 32px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.4)'
+              : '0 4px 20px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.3)',
+            border: isLanding
+              ? '1px solid rgba(255,255,255,0.22)'
+              : '1px solid rgba(255,255,255,0.55)',
+            backdropFilter: 'blur(20px)',
+            WebkitBackdropFilter: 'blur(20px)',
+            transition: 'all 0.4s ease',
+          }}
+        >
+          {/* Logo — Aura wordmark */}
+          <NavLink
+            to={AppRoute.LANDING}
+            style={{ textDecoration: 'none', display: 'flex', alignItems: 'center' }}
+          >
+            <img src="/favicon.svg" alt="Aura" style={{ width: '22px', height: '22px', marginRight: '8px', opacity: 0.85 }} />
+            <span style={{
+              fontSize: '17px',
+              fontWeight: 500,
+              letterSpacing: '-0.03em',
+              color: isLanding ? 'rgba(255,255,255,0.92)' : 'var(--text-main)',
+              fontFamily: '"Playfair Display", Georgia, serif',
+              fontStyle: 'italic',
+            }}>
               Aura
             </span>
           </NavLink>
 
-          {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-8">
-            
-            {/* Primary Action (Chat) */}
-            <NavLink
-              to={AppRoute.CHAT}
-              className={({ isActive }) => `
-                flex items-center gap-2 text-sm font-medium transition-all duration-500
-                ${isActive 
-                  ? 'text-textMain' 
-                  : 'text-textSec hover:text-textMain'}
-              `}
-            >
-              Journal
-            </NavLink>
-
+          {/* Center nav links */}
+          <div className="hidden md:flex items-center gap-7">
             {navItems.map((item) => (
               <NavLink
                 key={item.path}
                 to={item.path}
-                className={({ isActive }) => `
-                  flex items-center gap-2 text-sm font-medium transition-colors duration-500
-                  ${isActive ? 'text-textMain' : 'text-textSec hover:text-textMain'}
-                `}
+                style={({ isActive }) => ({
+                  textDecoration: 'none',
+                  fontSize: '14px',
+                  fontWeight: 400,
+                  letterSpacing: '0.01em',
+                  fontFamily: '"Inter", system-ui, sans-serif',
+                  color: isLanding
+                    ? (isActive ? 'rgba(255,255,255,1)' : 'rgba(255,255,255,0.60)')
+                    : (isActive ? 'var(--text-main)' : 'var(--text-sec)'),
+                  transition: 'color 0.3s ease',
+                })}
               >
                 {item.name}
               </NavLink>
             ))}
+          </div>
 
-            <div className="w-px h-4 bg-borderDim"></div>
-
-            {/* Theme Toggle */}
+          {/* Right — theme + auth */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <button
               onClick={toggleTheme}
-              className="p-2 text-textSec hover:text-textMain transition-colors"
-              aria-label="Toggle Theme"
+              className="hidden md:flex"
+              style={{
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                color: isLanding ? 'rgba(255,255,255,0.65)' : 'var(--text-sec)',
+                padding: '6px',
+                borderRadius: '50%',
+                display: 'flex',
+                alignItems: 'center',
+                transition: 'color 0.3s ease',
+              }}
+              aria-label="Toggle theme"
             >
-              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
             </button>
 
-            {/* Auth Buttons */}
-            {isSignedIn ? (
-              <div className="pl-2">
-                 <UserButton afterSignOutUrl="/" />
-              </div>
-            ) : (
-              <SignInButton mode="modal">
-                <button className="text-sm font-medium text-textMain hover:opacity-70 transition-opacity">
-                  Sign In
-                </button>
-              </SignInButton>
-            )}
-          </div>
+            <div className="hidden md:block">
+              {isSignedIn ? (
+                <UserButton afterSignOutUrl="/" />
+              ) : (
+                <SignInButton mode="modal">
+                  <button style={{
+                    fontSize: '13px',
+                    fontWeight: 500,
+                    color: isLanding ? 'rgba(255,255,255,0.80)' : 'var(--text-sec)',
+                    background: isLanding ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.04)',
+                    border: isLanding ? '1px solid rgba(255,255,255,0.2)' : '1px solid rgba(0,0,0,0.08)',
+                    borderRadius: '999px',
+                    padding: '7px 16px',
+                    cursor: 'pointer',
+                    fontFamily: '"Inter", system-ui, sans-serif',
+                    transition: 'all 0.3s ease',
+                  }}>
+                    Sign In
+                  </button>
+                </SignInButton>
+              )}
+            </div>
 
-          {/* Mobile Menu Toggle */}
-          <div className="md:hidden flex items-center gap-4">
-             <button
-              onClick={toggleTheme}
-              className="p-2 text-textSec"
-            >
-               {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-            </button>
-            <button 
+            {/* Mobile hamburger */}
+            <button
               onClick={() => setIsOpen(!isOpen)}
-              className="p-2 text-textMain"
+              className="md:hidden"
+              style={{
+                background: 'none', border: 'none', cursor: 'pointer',
+                color: isLanding ? 'rgba(255,255,255,0.85)' : 'var(--text-main)',
+                padding: '4px',
+              }}
             >
-              {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {isOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
         </div>
-      </div>
 
-      {/* Mobile Nav Drawer */}
-      {isOpen && (
-        <div className="md:hidden border-t border-borderDim bg-background absolute w-full z-40 h-screen">
-          <div className="px-6 pt-8 space-y-6">
-             <NavLink
-                to={AppRoute.CHAT}
-                onClick={() => setIsOpen(false)}
-                className="flex items-center gap-3 text-2xl font-serif text-textMain"
-              >
-                Journal
-              </NavLink>
+        {/* Mobile drawer */}
+        {isOpen && (
+          <div style={{
+            marginTop: '8px',
+            background: 'rgba(255,255,255,0.80)',
+            borderRadius: '24px',
+            border: '1px solid rgba(255,255,255,0.55)',
+            boxShadow: '0 8px 40px rgba(0,0,0,0.08)',
+            backdropFilter: 'blur(24px)',
+            WebkitBackdropFilter: 'blur(24px)',
+            padding: '20px 24px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '4px',
+          }}>
             {navItems.map((item) => (
               <NavLink
                 key={item.path}
                 to={item.path}
                 onClick={() => setIsOpen(false)}
-                className="flex items-center gap-3 text-2xl font-serif text-textSec"
+                style={{ textDecoration: 'none', display: 'block' }}
               >
-                {item.name}
+                <div style={{
+                  fontSize: '17px',
+                  fontWeight: 400,
+                  color: 'var(--text-main)',
+                  padding: '12px 8px',
+                  fontFamily: '"Inter", system-ui, sans-serif',
+                  borderBottom: '1px solid rgba(0,0,0,0.04)',
+                }}>
+                  {item.name}
+                </div>
               </NavLink>
             ))}
-            
-            <div className="pt-8 border-t border-borderDim mt-8">
-               {isSignedIn ? (
-                 <div className="flex items-center gap-3">
-                    <UserButton />
-                    <span className="text-lg font-medium text-textMain">{user?.fullName}</span>
-                 </div>
-               ) : (
-                 <SignInButton mode="modal">
-                   <button className="w-full py-4 rounded-xl bg-textMain text-background font-medium text-lg">
-                     Sign In
-                   </button>
-                 </SignInButton>
-               )}
+            <div style={{ paddingTop: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <button
+                onClick={toggleTheme}
+                style={{
+                  background: 'none', border: 'none', cursor: 'pointer',
+                  display: 'flex', alignItems: 'center', gap: '8px',
+                  color: 'var(--text-sec)', fontSize: '14px',
+                  fontFamily: '"Inter", system-ui, sans-serif',
+                }}>
+                {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+                {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+              </button>
+              {isSignedIn ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <UserButton />
+                  <span style={{ fontSize: '14px', color: 'var(--text-sec)', fontFamily: '"Inter", system-ui' }}>
+                    {user?.fullName}
+                  </span>
+                </div>
+              ) : (
+                <SignInButton mode="modal">
+                  <button style={{
+                    width: '100%', padding: '12px', borderRadius: '14px',
+                    background: 'rgba(0,0,0,0.04)', border: '1px solid rgba(0,0,0,0.06)',
+                    cursor: 'pointer', fontSize: '15px', fontWeight: 500,
+                    color: 'var(--text-main)', fontFamily: '"Inter", system-ui, sans-serif',
+                  }}>
+                    Sign In
+                  </button>
+                </SignInButton>
+              )}
             </div>
           </div>
-        </div>
-      )}
-    </nav>
+        )}
+      </nav>
+
+      {/* Spacer — only on non-landing pages */}
+      {!isLanding && <div style={{ height: '80px' }} />}
+    </>
   );
 };

@@ -1,5 +1,4 @@
-import React, { useRef } from 'react';
-import { motion } from 'framer-motion';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Feather, Shield, Wind } from 'lucide-react';
 import { Button } from './ui/LayoutComponents';
@@ -7,101 +6,173 @@ import { AppRoute } from '../types';
 
 export const Landing: React.FC = () => {
   const navigate = useNavigate();
-  const containerRef = useRef(null);
 
   return (
-    <div ref={containerRef} className="min-h-screen relative flex flex-col bg-background selection:bg-textMain/10">
-      
-      {/* Subtle Ambient Light - No blobs */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-        <div className="absolute top-0 left-0 w-full h-[60vh] bg-gradient-to-b from-surface/80 to-transparent opacity-60" />
-      </div>
-
-      {/* Hero Section */}
-      <main className="flex-grow container mx-auto px-6 flex flex-col items-center justify-center relative z-10 pt-32 pb-20">
-        <div 
-          className="max-w-3xl mx-auto text-center space-y-12"
+    <>
+      {/* ===== HERO SECTION — full-screen video background ===== */}
+      <section
+        style={{
+          position: 'relative',
+          width: '100%',
+          height: '100vh',
+          minHeight: '600px',
+          overflow: 'hidden',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: '#000',
+        }}
+      >
+        {/* Full-bleed background video — no color overlay per spec */}
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            objectPosition: 'center center',
+          }}
         >
-          {/* Badge */}
-          <div 
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-borderDim bg-surface/50 backdrop-blur-sm"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-textSec/50"></span>
-            <span className="text-xs font-medium tracking-widest text-textSec uppercase">A Quiet Space</span>
-          </div>
+          <source
+            src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260228_065522_522e2295-ba22-457e-8fdb-fbcd68109c73.mp4"
+            type="video/mp4"
+          />
+        </video>
 
-          {/* Headline - Editorial Typography */}
-          <h1 
-            className="text-6xl md:text-8xl font-serif text-textMain leading-[1.1] tracking-tight"
+        {/* Hero content — centered over video */}
+        <div
+          style={{
+            position: 'relative',
+            zIndex: 10,
+            textAlign: 'center',
+            color: '#fff',
+            padding: '0 24px',
+            maxWidth: '860px',
+            width: '100%',
+          }}
+        >
+          {/* Original Headline */}
+          <h1
+            style={{
+              margin: '0 0 28px 0',
+              lineHeight: 1.08,
+              letterSpacing: '-0.03em',
+            }}
           >
-            Find clarity<br/>
-            <span className="text-textSec/80 italic font-light">in the noise.</span>
+            <span
+              style={{
+                display: 'block',
+                fontFamily: '"Playfair Display", Georgia, serif',
+                fontWeight: 500,
+                fontSize: 'clamp(52px, 9vw, 120px)',
+                color: '#fff',
+                lineHeight: 1.05,
+              }}
+            >
+              Find clarity
+            </span>
+            <span
+              style={{
+                display: 'block',
+                fontFamily: '"Playfair Display", Georgia, serif',
+                fontWeight: 400,
+                fontStyle: 'italic',
+                fontSize: 'clamp(52px, 9vw, 120px)',
+                color: 'rgba(255,255,255,0.72)',
+                lineHeight: 1.05,
+              }}
+            >
+              in the noise.
+            </span>
           </h1>
 
-          {/* Subtext */}
-          <p 
-            className="text-xl text-textSec max-w-xl mx-auto leading-relaxed font-light"
+          {/* Original Subtext */}
+          <p
+            style={{
+              fontFamily: '"Inter", system-ui, sans-serif',
+              fontWeight: 300,
+              fontSize: 'clamp(16px, 1.6vw, 22px)',
+              color: 'rgba(255,255,255,0.70)',
+              margin: '0 auto 48px',
+              maxWidth: '520px',
+              lineHeight: 1.65,
+              letterSpacing: '0',
+            }}
           >
             Aura is a private sanctuary for your mind. Journal freely, analyze patterns, and recover your balance.
           </p>
 
-          {/* Actions */}
-          <div 
-            className="flex flex-col sm:flex-row items-center justify-center gap-6 pt-6"
-          >
-            <Button 
-              variant="primary"
+          {/* Original Action Buttons */}
+          <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: '20px', flexWrap: 'wrap' }}>
+            <button
               onClick={() => navigate(AppRoute.CHAT)}
-              className="w-full sm:w-auto h-14 text-lg px-10 rounded-xl"
+              style={{
+                padding: '16px 36px',
+                background: '#fff',
+                color: '#1a1a1a',
+                borderRadius: '14px',
+                border: 'none',
+                cursor: 'pointer',
+                fontFamily: '"Inter", system-ui, sans-serif',
+                fontWeight: 600,
+                fontSize: '17px',
+                letterSpacing: '-0.01em',
+                transition: 'opacity 0.2s ease, transform 0.2s ease',
+                boxShadow: '0 8px 32px rgba(0,0,0,0.18)',
+              }}
+              onMouseEnter={e => { e.currentTarget.style.opacity = '0.88'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
+              onMouseLeave={e => { e.currentTarget.style.opacity = '1'; e.currentTarget.style.transform = 'translateY(0)'; }}
             >
               Start Journaling
-            </Button>
-            <Button 
-              variant="ghost" 
+            </button>
+
+            <button
               onClick={() => navigate(AppRoute.VISION)}
-              className="w-full sm:w-auto h-14 text-lg text-textSec hover:text-textMain"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '16px 28px',
+                background: 'rgba(255,255,255,0.10)',
+                color: 'rgba(255,255,255,0.80)',
+                borderRadius: '14px',
+                border: '1px solid rgba(255,255,255,0.18)',
+                cursor: 'pointer',
+                fontFamily: '"Inter", system-ui, sans-serif',
+                fontWeight: 500,
+                fontSize: '17px',
+                letterSpacing: '-0.01em',
+                backdropFilter: 'blur(12px)',
+                WebkitBackdropFilter: 'blur(12px)',
+                transition: 'all 0.2s ease',
+              }}
+              onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.16)'; e.currentTarget.style.color = '#fff'; }}
+              onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.10)'; e.currentTarget.style.color = 'rgba(255,255,255,0.80)'; }}
             >
-              Vision Mode <ArrowRight className="w-4 h-4 ml-2 opacity-50" />
-            </Button>
+              Vision Mode
+              <ArrowRight size={18} style={{ opacity: 0.6 }} />
+            </button>
           </div>
         </div>
-      </main>
 
-      {/* Feature Section - Minimalist Cards */}
-      <div className="relative z-10 py-32 border-t border-borderDim/50 bg-surface/30">
-        <div className="container mx-auto px-6">
-           <div className="grid md:grid-cols-3 gap-16 max-w-6xl mx-auto">
-              {[
-                { 
-                  icon: Shield, 
-                  title: "Private & Encrypted", 
-                  desc: "Your thoughts are personal. We use local encryption to ensure your data never leaves your control." 
-                },
-                { 
-                  icon: Feather, 
-                  title: "Gentle Guidance", 
-                  desc: "No bots, no robotic answers. Just a calm, supportive presence to help you untangle your mind." 
-                },
-                { 
-                  icon: Wind, 
-                  title: "Emotional Clarity", 
-                  desc: "Identify patterns in your mood and behavior with passive, privacy-first analysis." 
-                }
-              ].map((feature, idx) => (
-                <div 
-                  key={idx} 
-                  className="space-y-4"
-                >
-                  <div className="w-10 h-10 rounded-full bg-surface border border-borderDim flex items-center justify-center text-textMain shadow-sm">
-                    <feature.icon strokeWidth={1.2} size={20} />
-                  </div>
-                  <h3 className="text-xl font-medium text-textMain font-serif">{feature.title}</h3>
-                  <p className="text-textSec leading-relaxed font-light">{feature.desc}</p>
-                </div>
-              ))}
-           </div>
-        </div>
-      </div>
-    </div>
+        {/* Subtle bottom depth gradient */}
+        <div style={{
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          height: '100px',
+          background: 'linear-gradient(to top, rgba(0,0,0,0.12), transparent)',
+          pointerEvents: 'none',
+          zIndex: 5,
+        }} />
+      </section>
+    </>
   );
 };

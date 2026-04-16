@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { Camera, AlertCircle, Play, Pause, Eye } from 'lucide-react';
-import { Button, GlassCard } from './ui/LayoutComponents';
+import { Button, GlassCard, PageCanvas, PageHeader } from './ui/LayoutComponents';
 import { FaceMesh, Results } from '@mediapipe/face_mesh';
 import { Camera as MediaPipeCamera } from '@mediapipe/camera_utils';
 import { emotionInferenceService, EmotionState, FacialMetrics } from '../services/emotionInferenceService';
@@ -412,14 +412,13 @@ export const VisionCapture: React.FC = () => {
   };
 
   return (
-    <div className="pt-32 pb-12 px-4 max-w-5xl mx-auto bg-background transition-colors duration-500 min-h-screen">
-      
-      <div className="text-center mb-12">
-        <h1 className="text-4xl font-serif italic text-textMain mb-4">Non-verbal Insight</h1>
-        <p className="text-textSec max-w-xl mx-auto font-light">
-          Aura uses local privacy-first vision processing to understand emotional cues you might miss.
-        </p>
-      </div>
+    <PageCanvas>
+      <div className="pt-28 pb-12 px-6 max-w-5xl mx-auto">
+        <PageHeader
+          title="Non-verbal"
+          titleItalic="Insight"
+          subtitle="Privacy-first vision analysis — all processing happens locally on your device."
+        />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         
@@ -563,6 +562,7 @@ export const VisionCapture: React.FC = () => {
         </div>
 
       </div>
-    </div>
+      </div>
+    </PageCanvas>
   );
 };

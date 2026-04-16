@@ -46,7 +46,7 @@ const ConversationSidebar: React.FC<ConversationSidebarProps> = ({
 
   return (
     <div
-      className="hidden md:flex md:flex-col w-72 h-full flex bg-surface/20 border-r border-borderDim/30"
+      className="hidden md:flex md:flex-col w-64 h-full flex-shrink-0 sidebar-glass"
     >
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-borderDim/10">
